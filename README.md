@@ -25,14 +25,14 @@ makepkg -si
 - 📥 YAY is an [AUR](https://aur.archlinux.org/) downloader.
 
 ## 🎉 Fun app's 
-![Névtelen1](https://github.com/user-attachments/assets/d9176caf-9c56-44bc-8609-7698162833af)
+![Screenshot](https://github.com/user-attachments/assets/d9176caf-9c56-44bc-8609-7698162833af)
 
 ## 🌐 Enble Network Manager
 ```bash
 sudo systemctl enable NetworkManager.service 
 sudo systemctl start NetworkManager.service 
 ```
-<img width="2008" height="391" alt="Névtelen" src="https://github.com/user-attachments/assets/bf557da0-b245-426b-b4a6-405eb83f647f" />
+<img width="2008" height="391" alt="Screenshot" src="https://github.com/user-attachments/assets/bf557da0-b245-426b-b4a6-405eb83f647f" />
 sudo systemctl enable NetworkManager.service 
 sudo systemctl start NetworkManager.service 
 ## 📶 Set WI-FI with iwctl
