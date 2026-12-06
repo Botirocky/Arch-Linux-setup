@@ -1,157 +1,205 @@
-# 🐧 If you want to use Arch Linux, I recommend the following systems:
-- 🌐 [Arch Linux](https://archlinux.org/download/) (base)
-- ⚡ [CachyOs](https://cachyos.org/download/)
-- 🚀 [EndeavourOs](https://endeavouros.com/)
+# Arch Linux setup
 
-# ⚙️ ArchLinux setup
-All documentation 📚 was [here](https://archlinux.org/)!
+My notes and an install script for a fresh Arch-based system: the packages I use, the AUR helper, networking, pacman tweaks and a few fun extras.
 
-## 🧰 Basic app's
-```bash
-sudo pacman -S firefox nano discord git vim nvim nmap tor rpi-imager qflipper fish ghostty kvantum john htop wpscan btop macchina fastfetch uwufetch lsd virtualbox reflector networkmanager cava cmatrix cowsay dua-cli felix-rs kitty wine aalib satty wifite 
-```
-- 💡 I think these app's are good for beginner's.
+Works on:
 
-## 📦 YAY installation
-```bash
-git clone https://aur.archlinux.org/yay.git
-```
-```bash
-cd yay
-```
-```bash
-makepkg -si
-```
-- 📥 YAY is an [AUR](https://aur.archlinux.org/) downloader.
+- [Arch Linux](https://archlinux.org/download/) – the base, everything from scratch
+- [CachyOS](https://cachyos.org/download/) – Arch with an optimised kernel and packages, graphical installer
+- [EndeavourOS](https://endeavouros.com/) – close to plain Arch, friendly installer
 
-## 🎉 Fun app's 
-![Screenshot](https://github.com/user-attachments/assets/d9176caf-9c56-44bc-8609-7698162833af)
+The official documentation is the [Arch Wiki](https://wiki.archlinux.org/). When something here and the wiki disagree, the wiki wins.
 
-## 🌐 Enble Network Manager
+## Quick start
+
 ```bash
-sudo systemctl enable NetworkManager.service 
-sudo systemctl start NetworkManager.service 
+git clone https://github.com/Botirocky/Arch-Linux-setup.git
+cd Arch-Linux-setup
+./install.sh --dry-run all --tweaks
+./install.sh all --tweaks
 ```
-<img width="2008" height="391" alt="Screenshot" src="https://github.com/user-attachments/assets/bf557da0-b245-426b-b4a6-405eb83f647f" />
-sudo systemctl enable NetworkManager.service 
-sudo systemctl start NetworkManager.service 
-## 📶 Set WI-FI with iwctl
-- Where it says "DEVICE", write the name of your device. Where it says "SSID", write your WI-FI SSID.
-  
+
+The first line only prints the commands. Run it as your normal user; it calls `sudo` itself. It updates the system first (`pacman -Syu`), then installs only what is missing (`--needed`).
+
+### Groups
+
+| Group | What | Packages |
+|---|---|---|
+| `base` | terminal, editors, shell, network, browser | [packages/base.txt](packages/base.txt) |
+| `apps` | Discord, VirtualBox, Wine, qFlipper, Raspberry Pi Imager, Kvantum, Satty, Ghostty | [packages/apps.txt](packages/apps.txt) |
+| `fun` | cava, cmatrix, cowsay, macchina, uwufetch | [packages/fun.txt](packages/fun.txt) |
+| `pentest` | nmap, John the Ripper, WPScan, Wifite, Tor | [packages/pentest.txt](packages/pentest.txt) |
+| `aur` | pamac, Mullvad VPN, pokego, VS Code (installs `yay` first) | [packages/aur.txt](packages/aur.txt) |
+| `all` | `base apps fun aur` | |
+
+`pentest` is never part of `all`: ask for it by name, and only use those tools on networks and machines you own or have written permission to test.
+
+### Options
+
+| Option | Effect |
+|---|---|
+| `--tweaks` | pacman colours, `ILoveCandy`, parallel downloads; enables NetworkManager. Backs up `/etc/pacman.conf` to `pacman.conf.bak` |
+| `--minegrub` | installs the [Minegrub](https://github.com/Lxtharia/minegrub-theme) boot menu theme. Backs up `/etc/default/grub` to `grub.bak` |
+| `--yes` | no confirmation questions from pacman / yay |
+| `--dry-run` | prints every command, changes nothing |
+| `--list` | shows the packages in each group |
+
+Want a different set? Edit the `.txt` files: one package per line.
+
+## Doing it by hand
+
+### Wi-Fi from the install ISO (iwctl)
+
+Replace `DEVICE` with your card (usually `wlan0`) and `SSID` with the network name.
+
 ```bash
 iwctl
-```
-```bash
 device list
-```
-```bash
 station DEVICE scan
-```
-```bash
 station DEVICE get-networks
-```
-```bash
 station DEVICE connect SSID
-```
-```bash
 quit
 ```
-## ❌ Disable
+
+### NetworkManager on the installed system
+
 ```bash
-sudo systemctl disable NetworkManager.service 
-sudo systemctl stop NetworkManager.service 
+sudo pacman -S networkmanager
+sudo systemctl enable --now NetworkManager.service
+nmcli device wifi list
+nmcli device wifi connect SSID --ask
 ```
-## 🐚 Bash setup
+
+To turn it off again:
+
 ```bash
-bash -c "$(curl -fsSL https://raw.githubusercontent.com/ohmybash/oh-my-bash/master/tools/install.sh)"
+sudo systemctl disable --now NetworkManager.service
 ```
-## 🖥️ Setup for konsole
+
+### yay (AUR helper)
+
+The [AUR](https://aur.archlinux.org/) holds community packages that are not in the official repos. `yay` builds and installs them.
+
 ```bash
-sudo nano ~/. bashrc
+sudo pacman -S --needed git base-devel
+git clone https://aur.archlinux.org/yay-bin.git
+cd yay-bin
+makepkg -si
 ```
-- ✍️ Write Fastfetch or Pokego after
-- ▶️ Use:
+
+Then, as your normal user (never with `sudo`), for example pamac (graphical package manager), Mullvad VPN and VS Code:
+
 ```bash
-pokego --random 1 --no-title
+yay -S pamac-aur mullvad-vpn-bin visual-studio-code-bin
 ```
-## ⚙️ Setup for pacman
+
+AUR packages are written by users: read the PKGBUILD before you install something unfamiliar.
+
+### pacman tweaks
+
 ```bash
 sudo nano /etc/pacman.conf
 ```
-- 🎨 #Color (take down #)
-- 🍬 line and ILoveCandy
-## 🎮 Minegrub setup
-minegrub-themes are 🎨 [there](https://github.com/Lxtharia/minegrub-theme)!
+
+Under `[options]`:
+
+- remove the `#` in front of `Color`
+- add a line `ILoveCandy` below it (Pac-Man progress bar)
+- remove the `#` in front of `ParallelDownloads = 5`
+
+Faster mirrors (plain Arch):
+
+```bash
+sudo reflector --latest 20 --protocol https --sort rate --save /etc/pacman.d/mirrorlist
+```
+
+### Shell
+
+fish is in `base`. To make it your login shell:
+
+```bash
+chsh -s /usr/bin/fish
+```
+
+Prefer bash? [Oh My Bash](https://github.com/ohmybash/oh-my-bash):
+
+```bash
+bash -c "$(curl -fsSL https://raw.githubusercontent.com/ohmybash/oh-my-bash/master/tools/install.sh)"
+```
+
+A greeting in every new terminal: add one of these to the end of `~/.bashrc` (bash) or `~/.config/fish/config.fish` (fish):
+
+```bash
+fastfetch
+pokego --random 1 --no-title
+```
+
+[FastCat](https://github.com/m3tozz/FastCat) adds themes for fastfetch ([gallery](https://m3tozz.github.io/FastCat-Themes/)):
+
+```bash
+git clone --depth 1 https://github.com/m3tozz/FastCat.git
+cd FastCat
+bash ./fastcat.sh --shell
+```
+
+### Minegrub (Minecraft boot menu)
+
+Only for systems that boot with GRUB (`ls /boot/grub` shows files). `./install.sh --minegrub` does the same.
 
 ```bash
 git clone https://github.com/Lxtharia/minegrub-theme
-```
-```bash
-cd ./minegrub-theme
-```
-```bash
-sudo cp -ruv ./minegrub /boot/grub/themes/
-```
-```bash
+cd minegrub-theme
+sudo cp -r ./minegrub /boot/grub/themes/
 sudo nano /etc/default/grub
 ```
 
-- ✏️ Edit the GRUB_THEME= line then save:
-GRUB_THEME=/boot/grub/themes/minegrub/theme.txt
+Set the theme line, then save:
+
+```
+GRUB_THEME="/boot/grub/themes/minegrub/theme.txt"
+```
 
 ```bash
 sudo grub-mkconfig -o /boot/grub/grub.cfg
 ```
-## 🐱 Fastcat install
-- You can find the Themes 🎨 [here](https://m3tozz.github.io/FastCat-Themes/)
-```bash 
-git clone --depth 1 https://github.com/m3tozz/FastCat.git && cd FastCat && bash ./fastcat.sh --shell
-```
-## 📦 Snap install 
-- 🧩 [Snap](https://snapcraft.io/) is an installer that allows you to install unavailable packages.
-```bash 
-git clone https://aur.archlinux.org/snapd.git
-```
-```bash 
-cd snapd
-```
-```bash 
-makepkg -si
-```
-```bash 
+
+### Snap
+
+Only for apps that are neither in the repos nor in the AUR.
+
+```bash
+yay -S snapd
 sudo systemctl enable --now snapd.socket
-```
-```bash
 sudo systemctl enable --now snapd.apparmor.service
-```
-```bash
-$ hello-world.evil 
-Hello Evil World!
-This example demonstrates the app confinement
-You should see a permission denied error next
-/snap/hello-world/29/bin/evil: 9: /snap/hello-world/29/bin/evil: cannot create /var/tmp/myevil.txt: Permission denied
-```
-```bash
 sudo ln -s /var/lib/snapd/snap /snap
 ```
-```bash
-$ sudo snap install hello-world
-hello-world 6.3 from Canonical✓ installed
-$ hello-world
-Hello World!
-```
-## 🧑‍💻 If you can't download VS Code, use this:
-```bash
-sudo snap install code --classic
-```
-## 📦 How to install pamac with YAY:
-```bash
-sudo yay -S pamac-aur
-```
-## 🔒 How to install Mullvad VPN:
-```bash
-yay -S mullvad-vpn-bin
-```
-- 🛡️ Mullvad VPN is one of, if not the, most private VPNs on the market.
 
-# ⏳ More setup information coming soon..
+Log out and back in, then test it:
+
+```bash
+sudo snap install hello-world
+hello-world
+```
+
+### Fun
+
+![fun apps](https://github.com/user-attachments/assets/d9176caf-9c56-44bc-8609-7698162833af)
+
+```bash
+cmatrix
+cava
+cowsay "hello arch"
+uwufetch
+```
+
+## When something breaks
+
+| Problem | Fix |
+|---|---|
+| `invalid or corrupted package (PGP signature)` | `sudo pacman -Sy archlinux-keyring && sudo pacman -Syu` |
+| `unable to lock database` | another pacman is running; if not, `sudo rm /var/lib/pacman/db.lck` |
+| no internet after install | `sudo systemctl enable --now NetworkManager.service` |
+| VirtualBox: kernel driver not installed | install the host modules for your kernel (`virtualbox-host-dkms` + `linux-headers`), then reboot |
+| GRUB theme not showing | check the `GRUB_THEME` path, rerun `grub-mkconfig` |
+
+Read the [Arch news](https://archlinux.org/news/) before big updates: manual steps are announced there.
