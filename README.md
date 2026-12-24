@@ -1,5 +1,7 @@
 # Arch Linux setup
 
+> **This repository has moved** to [hyprready/setup](https://github.com/Botirocky/hyprready/tree/main/setup). This copy is archived and no longer updated.
+
 My notes and an install script for a fresh Arch-based system: the packages I use, the AUR helper, networking, pacman tweaks and a few fun extras.
 
 Works on:
